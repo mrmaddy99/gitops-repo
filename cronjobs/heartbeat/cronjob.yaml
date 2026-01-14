@@ -1,0 +1,24 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: heartbeat-cron
+  namespace: platform
+spec:
+  schedule: "*/5 * * * *" # every 5 minutes
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: heartbeat
+              image: busybox
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  date
+                  echo "Hello from Argo CD CronJob"
